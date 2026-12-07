@@ -66,6 +66,7 @@ evidence stay outside the Skill under `.lecture-state/` and
 | `AGENTS.md` | Shared collaboration, Git and quality rules |
 | `.agents/skills/lecture-animation-pipeline/` | Current animation-production Skill |
 | `.agents/skills/lecture-animation-pipeline-legacy/` | Frozen detailed references and compatibility tools |
+| [`lecture-manuscript-author`](.agents/skills/lecture-manuscript-author/SKILL.md) | Chinese video scripts and long-form articles, with writing principles and review rules |
 | `.agents/skills/notebook-production-pipeline/` | Companion notebook workflow |
 
 The publication source of truth remains the main myLectures repository and is

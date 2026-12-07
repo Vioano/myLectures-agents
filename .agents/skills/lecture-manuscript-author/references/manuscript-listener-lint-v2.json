@@ -1,0 +1,106 @@
+{
+  "protocol": "otoha.review/v1",
+  "id": "mylectures-manuscript-listener-lint",
+  "version": 2,
+  "title": "文案软 LINT · 首次听懂与中文口播",
+  "description": "独立审查者按冻结稿的台前顺序独立听读，记录可定位的观察。适用于中文口播；长文采用同题检查阅读顺序、指定叙述视角和中文表达。只按实际可见或已明确安排的内容判断，标出素材尚未产出等未验证部分。",
+  "areas": [
+    {"id": "order", "name": "第一次听或读"},
+    {"id": "speech", "name": "中文表达和口播负担"}
+  ],
+  "questions": [
+    {
+      "id": "read_in_order",
+      "type": "boolean",
+      "area": "order",
+      "prompt": "是否独立按观众顺序读完本轮冻结的范围及接缝？先按正文、实际可见画面或明确标时的素材读，再对照作者原话与旧反馈。报稿件版本及逐章覆盖，明确哪些音画有实物，哪些只审安排。语义项能用指定交付形态核对时才填写观察。"
+    },
+    {
+      "id": "listener_context_gap",
+      "type": "boolean",
+      "area": "order",
+      "prompt": "逐章检查承担下一步理解的首次术语、对象、预设反问、操作和回指。记录要求观众此刻理解什么，以及同版稿件此前在哪句或哪一拍给了必要线索。旧稿、内部备注、尚未出现的解释和看不清的材料不能当作已知。仅提及术语但不要求先懂时，不构成跳步。引用具体反例及所缺前提，或按章记录关键接点在哪里已建立。是否仍有需要观众自行补齐的必要前提？"
+    },
+    {
+      "id": "transition_evidence_complete",
+      "type": "boolean",
+      "area": "order",
+      "prompt": "逐章查章与章、例与例、素材进出，以及段中承担承前启后动作的转折和回指。绑定带行号的检查记录，写明过渡原句、它假定的已知事件／结论及其实际依据、下一段在此刻继续的问题。记录实际检查的接缝，解释模糊处的判断。用户指出过的接缝必须单独复验。只给章节主题、整体顺畅判断或词频，填 false；无法定位稿面或画面先后，填 unknown。"
+    },
+    {
+      "id": "transition_grounding_problem",
+      "type": "boolean",
+      "area": "order",
+      "prompt": "查看接缝记录。原句是否把刚引述的批评当成已出现的争辩，把未展示的操作当成刚演示过，或把前一段的一个问题说成下一个例子已能回答？后段需要在此处承接的问题能否从已经说出、已经看到的内容找到？指出具体的过渡、缺失事实或关系，以及听读后果。已明确的假设、预告和有清楚对象的简短过渡可成立，连接词本身不触发。观察依据是当前冻结稿及相应时点的材料。"
+    },
+    {
+      "id": "audience_voice_mismatch",
+      "type": "boolean",
+      "area": "order",
+      "prompt": "对作者明确指定互动方式或说话视角的段落，引用相邻句与实际问句，记录听众能辨认谁在说、问题归谁、谁先给出答案，以及为何会接着看。若作者要求呈现观众自己的第一人称反问，核对它听起来是否是观众心里可能出现的反应。若没有指定，记录适用性，正常的主持人直接发问可以成立。是否有明确指定的互动或视角落空？"
+    },
+    {
+      "id": "chinese_expression_problem",
+      "type": "boolean",
+      "area": "speech",
+      "prompt": "按交付形式顺读中文，引用出现问题的句子和前后文，指出搭配、翻译腔、笔录式转接、抽象泛指带来的视角变化，或标点如何改变理解与停连。破折号按它在句中实际承担的功能判断，密集和成对插入可作为定位线索；一个合理的解释、停顿或转折可以用破折号。是否有可定位、实际影响理解或自然表达的用法？"
+    },
+    {
+      "id": "narration_load_problem",
+      "type": "boolean",
+      "area": "speech",
+      "prompt": "对照口播与对应画面顺读主要转场、计算密集段及实际案例，记录此刻要听懂的结论、哪些条件必须当场听到，以及哪些数字、限定或推导已有合适的画面承载。通常有待说明的适用条件可以保留。若防御式补句、密集的术语、数字或重复解释挤掉了观众需要跟住的一步，引用位置及实际影响。长文按读者能随时查阅的证据判断。是否有已确认的理解或节奏障碍？"
+    }
+  ],
+  "rules": [
+    {
+      "id": "manuscript.listener-evidence-scope",
+      "area": "order",
+      "when": {"question": "read_in_order", "op": "eq", "value": false},
+      "outcome": "unverified",
+      "reason": "先按交付顺序完成冻结稿及相邻处的实读。"
+    },
+    {
+      "id": "manuscript.listener-knows-it-in-time",
+      "area": "order",
+      "when": {"question": "listener_context_gap", "op": "eq", "value": true},
+      "outcome": "blocked",
+      "reason": "修复具体先修缺口，复查观众当时实际可用的线索。"
+    },
+    {
+      "id": "manuscript.transition-evidence-coverage",
+      "area": "order",
+      "when": {"question": "transition_evidence_complete", "op": "eq", "value": false},
+      "outcome": "unverified",
+      "reason": "补齐可定位的全稿接缝检查与用户指出位置的复验。"
+    },
+    {
+      "id": "manuscript.transition-has-grounding",
+      "area": "order",
+      "when": {"question": "transition_grounding_problem", "op": "eq", "value": true},
+      "outcome": "blocked",
+      "reason": "修复引用了未发生事件、未建立判断或未说明连接的过渡，核对实际的前后事实和顺序。"
+    },
+    {
+      "id": "manuscript.audience-voice-matches-brief",
+      "area": "order",
+      "when": {"question": "audience_voice_mismatch", "op": "eq", "value": true},
+      "outcome": "blocked",
+      "reason": "按作者确认的互动方式返修，复核问句及相邻段落里听到的说话者。"
+    },
+    {
+      "id": "manuscript.natural-chinese-expression",
+      "area": "speech",
+      "when": {"question": "chinese_expression_problem", "op": "eq", "value": true},
+      "outcome": "blocked",
+      "reason": "返修实际造成停连、理解或语气问题的中文表达，结合上下文重新顺读。"
+    },
+    {
+      "id": "manuscript.narration-load-fits-medium",
+      "area": "speech",
+      "when": {"question": "narration_load_problem", "op": "eq", "value": true},
+      "outcome": "blocked",
+      "reason": "恢复口播主线和画面证据的分工，在相邻段落顺读复验。"
+    }
+  ]
+}

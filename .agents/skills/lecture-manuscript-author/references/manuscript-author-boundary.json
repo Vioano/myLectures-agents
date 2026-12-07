@@ -1,0 +1,97 @@
+{
+  "protocol": "otoha.review/v1",
+  "id": "mylectures-manuscript-author-boundary",
+  "version": 1,
+  "title": "My Lectures 文案主笔边界",
+  "description": "feedback 用于向原 Gemini 主笔发送反馈前，delivery 用于登记候选前。每个阶段、每个实际版本单独建 run。反馈绑定拟发送全文和所引用的用户原话、候选原文及证据。交付绑定 Gemini 保存的作者产物、待登记稿与角色记录。适用观察必须有实际依据，未取得证据填 unknown。题包依据记录的事实判定角色边界，文案内容另审。",
+  "areas": [
+    {"id": "scope", "name": "执行阶段"},
+    {"id": "feedback", "name": "发给原主笔的反馈"},
+    {"id": "delivery", "name": "作者保存的候选"}
+  ],
+  "questions": [
+    {
+      "id": "stage",
+      "area": "scope",
+      "type": "choice",
+      "prompt": "此 run 是发给原 Gemini 主笔的反馈审查，还是候选登记前的作者来源核验？记录目标会话或登记目标及所绑定的实际文件。",
+      "choices": [
+        {"id": "feedback", "label": "检查拟发给原主笔的整批反馈"},
+        {"id": "delivery", "label": "核验即将登记的整份候选"},
+        {"id": "unknown", "label": "阶段或目标尚未确认", "unknown": true}
+      ]
+    },
+    {
+      "id": "feedback_inspected",
+      "area": "feedback",
+      "type": "boolean",
+      "required_when": {"question": "stage", "op": "eq", "value": "feedback"},
+      "prompt": "是否已实际读完本次将发送的消息及其中给主笔的附件，核对它们与运行所绑定版本一致，并确认接收者是该稿原 Gemini 主笔？证据记录拟发批次及实际引用的候选版本、用户原话和素材位置。只有实际检查范围完整且版本确认为同一批，才填 true。"
+    },
+    {
+      "id": "feedback_grounding_issue",
+      "area": "feedback",
+      "type": "boolean",
+      "required_when": {"question": "stage", "op": "eq", "value": "feedback"},
+      "prompt": "逐条核对反馈实际提出了什么。Codex 发现的问题应可定位到候选原句或段落，并有证据和对推论、事实或阅读的实际影响。复述用户已定方向时，引用户原话或能核对的意思，保留条件、范围和轻重。描述改后要看见的结果，可以作为验收标准。是否存在凭空添加创作要求、改变用户原意、或将缺乏证据的推测当成作者必改的既成问题？存在填 true，给出反馈原句和对应依据。"
+    },
+    {
+      "id": "feedback_writing_override",
+      "area": "feedback",
+      "type": "boolean",
+      "required_when": {"question": "stage", "op": "eq", "value": "feedback"},
+      "prompt": "引用拟发送反馈中涉及正文和叙事的实际语句，区分问题证据、验收结果、来自用户的取舍和 Codex 自己给的写法。Codex 是否交付可直接贴上的替代句段、指定固定句序或案例、把某种写法设为唯一改法，或承诺自己合成和拼入正文？这些行为即使称为参考或举例，仍按其实际用途判断。原稿短引、经核实的原始事实、复算数字、素材真实引语、用户已明示的要求及交付范围或文件路径均可作为依据，不能仅因给出了具体文字就判为代写。确认越界填 true 并定位。"
+    },
+    {
+      "id": "delivery_authorship_issue",
+      "area": "delivery",
+      "type": "boolean",
+      "required_when": {"question": "stage", "op": "eq", "value": "delivery"},
+      "prompt": "据本轮原 Gemini 主笔会话、作者保存记录和产物来源，核对整份候选的正文由谁写、怎样统合及谁最后保存。Codex 的实际动作应限于只读审查、核验和按原稿登记。是否确认有正文由 Codex 撰写、改字、拼入或自行统稿保存，或有部分未由原 Gemini 主笔完成统合？确认存在填 true。仅有文件名、作者声明或对话里一部分文字而无法查清产物来源时，填 unknown。"
+    },
+    {
+      "id": "delivery_candidate_matches",
+      "area": "delivery",
+      "type": "boolean",
+      "required_when": {"question": "stage", "op": "eq", "value": "delivery"},
+      "prompt": "列原 Gemini 保存的作者产物、实际待登记稿的路径与 SHA-256，核对作者产物、受审候选及登记所用摘要是否一致。若正文和附录分档逐个核验。另核用户实际要审的是哪一版、哪几章和哪些附录。能回指作者保存的整份同版产物且所有适用摘要与范围一致才填 true。"
+    }
+  ],
+  "rules": [
+    {
+      "id": "author-boundary.feedback-batch-inspected",
+      "area": "feedback",
+      "when": {"question": "feedback_inspected", "op": "eq", "value": false},
+      "outcome": "unverified",
+      "reason": "先检查并绑定将实际发送的完整批次以及引用来源。"
+    },
+    {
+      "id": "author-boundary.feedback-grounded",
+      "area": "feedback",
+      "when": {"question": "feedback_grounding_issue", "op": "eq", "value": true},
+      "outcome": "blocked",
+      "reason": "反馈须依据候选实际问题、可复核证据及用户已经确定的方向。"
+    },
+    {
+      "id": "author-boundary.feedback-preserves-author-decisions",
+      "area": "feedback",
+      "when": {"question": "feedback_writing_override", "op": "eq", "value": true},
+      "outcome": "blocked",
+      "reason": "将替代正文或指定写法退回为可定位的问题、证据、影响或用户明确的验收方向。"
+    },
+    {
+      "id": "author-boundary.gemini-authored-and-saved",
+      "area": "delivery",
+      "when": {"question": "delivery_authorship_issue", "op": "eq", "value": true},
+      "outcome": "blocked",
+      "reason": "由原 Gemini 主笔自行完成全文正文的写作、统合及保存后再核。"
+    },
+    {
+      "id": "author-boundary.delivery-matches-author-output",
+      "area": "delivery",
+      "when": {"question": "delivery_candidate_matches", "op": "eq", "value": false},
+      "outcome": "blocked",
+      "reason": "核实待登记稿与原 Gemini 保存的候选版本、正文范围和摘要一致。"
+    }
+  ]
+}
